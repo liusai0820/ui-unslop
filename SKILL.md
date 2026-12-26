@@ -1,51 +1,51 @@
 ---
 name: ui-unslop
-description: Eliminate AI-generated UI tells (U1..U10) when building, styling, refactoring, or auditing frontend interfaces, React/Vue/Web components, enterprise B2B workbenches, and HTML dashboards. Enforces clean 1px surfaces, zero botsplaining copy, single-layer modals, exception-only badges, zero layout shift, full-row hit targets, domain-native action flow, and 1:1 isomorphic skeletons.
+description: 消除前端界面中的 AI 生成痕迹（去 AI 味，U1–U10 规则）。适用于构建、美化、重构或审计 React/Vue/Web 组件、企业级 B2B 工作台及 HTML 仪表盘。强制推行 1px 干净层级、删除废话解释文案、单层弹窗、异常专用标签、零布局抖动、整行点击热区、成熟产品交互流以及 1:1 同构骨架屏。
 ---
 
-# UI unslop
+# UI 去 AI 味（UI Unslop）
 
-Strip AI-generated visual and interaction tells from interfaces. Apply these rules whenever you build, restyle, refactor, or review frontend components, pages, workbenches, or HTML dashboards.
+在构建、改版、重构或走查任何前端组件、页面、企业工作台或 HTML 看板时，应用本 Skill 清除界面中的 AI 视觉与交互“廉价感”。
 
-Rule numbers (`U1`..`U10`, from Gokhan Kurt `@gkurttech`'s *How to unslop your UI, part 1*) and enterprise guardrail ids (`G1`..`G4`) are stable ids that other skills and reviews cite. A removed rule leaves a gap.
+规则编号（`U1`–`U10`，源自 Gokhan Kurt `@gkurttech` 的 *How to unslop your UI, part 1*）与企业级护栏编号（`G1`–`G4`）均为稳定标识，供其他 Skill 或代码审查引用。
 
-## Core rules
+## 核心规则（`U1`–`U10`）
 
-- **U1. No colored left or top decorative borders.** Do not put `3px` to `4px` colored `border-left`, `border-top`, or rainbow pseudo-element stripes on cards, KPI tiles, callouts, graph nodes, or list rows. Separate containers with `1px` neutral hairline borders or subtle surface elevation. Reserve edge accent lines strictly for an active navigation indicator or a single critical blocking alert, never cycling colors across sibling items.
-- **U2. Delete extra text.** Delete every subtitle, section caption, form `helperText`, chart footer, and modal description that restates a heading or explains how to operate an obvious control ("Select an account to export", "Click any row to view details", "Hover to inspect"). If the user still knows what to do after you delete the sentence, delete it. Subject to `G1`.
-- **U3. Never nest modals.** Keep active modal backdrop depth at `<= 1` across the viewport. Never stack a second modal, dialog, or dark drawer backdrop (`createPortal` / fixed overlay) over an open modal or fullscreen view. Replace nested sub-flows with inline anchored popovers/comboboxes, in-frame pushed sub-views with a back button, or master-detail split panes. Scope `Escape` key handlers to the topmost active layer so pressing `Esc` never closes an outer container.
-- **U4. Write plain copy.** Name navigation items, panel headers, tabs, empty states, and buttons with literal domain nouns and exact action verbs (`Files`, `Upload files`, `Generate rule draft`). Cut marketing slogans, suspenseful headlines, exclamation marks, leaked internal engineering jargon (`Governance-as-Code`, `Pre-LLM`, `Self-Evolving`, `UI Skill`), and all decorative emojis. Use `1px` to `1.5px` monochrome geometric stroke SVGs when an icon earns its space.
-- **U5. Critique it, then delete more.** After the first pass, cut 30% of competing chrome. Delete unrequested greeting or pitch banners, duplicate summary card grids, filter pills on tiny lists, 3rd or 4th metadata lines per row, 3-to-4-layer box-in-box nested borders (flatten to single `1px` dividers), per-cell micro progress bars in dense tables, and fabricated progress bars on metrics with no real target denominator. Subject to `G2`.
-- **U6. Badges are for exceptions.** Render normal, healthy, active, published, synced, eligible, read-only, and static unit states (`Unit: USD`, `Active`, `Valid`, `OK`) as plain text or omit them. Reserve colored pill badges strictly for exceptions requiring attention: errors, risk breaches, blocked gates, overdue items, or pending human intervention. Never stack a row of colored pills in a card header or repeat green status pills down every row. Subject to `G4`.
-- **U7. No layout shift.** Lock container geometry (`height`, `min-height`, or `aspect-ratio`) before async media, charts, verdict bars, or footers resolve. Float transient toasts and status banners out of document flow (`fixed` or `absolute`) instead of inserting them inside sticky headers or above live content. Keep `border-width: 1px` constant across hover and selected states; show selection with `box-shadow: 0 0 0 1px <accent>` and lock button widths across loading label changes. Apply `font-variant-numeric: tabular-nums` and right alignment to all numeric columns, amounts, counters, and timestamps.
-- **U8. Make the full row clickable.** When a list item, preset card, version entry, or drill-down row has one primary action, make the entire row a keyboard-accessible hit target (`<button>` or focusable row with `Enter`/`Space`, subtle full-row hover state, and a trailing `›` chevron). Delete repeated per-row `"View"`, `"Details"`, `"Open"`, or `"Switch"` links and redundant leading radio inputs. Subject to `G3`.
-- **U9. Study real apps.** Order vertical decision flow to match mature domain tools: scope and parameters first, core facts and risk evidence second, summary totals or gate verdicts third, and the primary action button anchored immediately below the summary or verdict it commits (never floating above the inputs or evidence). Give KPI strips an asymmetric focal hierarchy (such as `1.4fr 1fr 1fr 1fr` for the North Star metric) instead of uniform 4-up grids. Flip categorical bar charts with long labels to horizontal bars so axis labels stay at `0deg` rotation.
-- **U10. Use one 1:1 isomorphic skeleton.** Transition each async region at most once from loading to content. Match the skeleton's exact geometry and height (`1:1` row heights, column splits, and chart container height) to the final rendered view instead of chaining spinners, mismatched block-to-bar skeletons, or resetting state to `null` on tab switch. Never pre-render a fake business status badge before state loads, and guard every empty state with `hasLoaded && !isLoading && items.length === 0` so "No data" never flashes during fetch.
+- **U1. 去掉彩色左/顶装饰边框。** 不要给卡片、KPI 瓷砖、提示块、图谱节点或列表行加 `3px`–`4px` 彩色 `border-left`、`border-top` 或彩虹竖条伪元素。容器之间用 `1px` 中性浅灰边框或轻微底色层级区分。边缘强调色条只允许用于当前激活的导航项，或页面里唯一一个阻断级严重告警，严禁在同级列表项上轮换配色。
+- **U2. 删掉所有多余解释文字。** 删掉所有重复标题含义、或教用户怎么操作显而易见控件的副标题、区块说明、表单 `helperText`、图表脚注和弹窗说明（例如“请选择要导出的账号”“点击任意行查看详情”“悬停查看数据”）。如果删掉这句话之后用户依然知道怎么用，就坚决删掉。受 `G1` 护栏约束。
+- **U3. 永远别做弹窗套弹窗。** 全局可见的弹窗遮罩层数必须 `<= 1`。严禁在已打开的弹窗或全屏浮层之上再叠第二层弹窗、对话框或暗色抽屉遮罩（`createPortal` / 固定遮罩）。嵌套子流程一律改为行内锚定下拉/联想框（popover / combobox）、带返回按钮的页内推进视图，或主从分栏布局。`Escape` 键监听必须限定在最顶层激活面板，按 `Esc` 绝不能把外层容器一起关掉。
+- **U4. 说人话，别写鸡汤文案。** 导航项、面板标题、标签页、空状态和按钮全部使用字面业务名词与准确动词（如“文件”“上传文件”“生成规则草稿”）。删掉营销口号、悬念式标题、感叹号、泄露出来的内部工程黑话（如 `Governance-as-Code`、`Pre-LLM`、`Self-Evolving`、`UI Skill`）以及所有装饰性 Emoji。确有需要时，使用 `1px`–`1.5px` 单色几何线条 SVG 图标。
+- **U5. 审完一遍再狠砍一半。** 初稿完成后，至少砍掉 30% 抢戏的冗余外壳：删掉没人要的欢迎横幅或宣传卡片、重复汇总卡片行、极短列表上的筛选胶囊、每行第 3–4 行次要元数据、3–4 层卡片套卡片的嵌套边框（拍平为单层 `1px` 分隔线）、高密度表格单元格里的微型进度条，以及没有真实目标分母的假进度条。受 `G2` 护栏约束。
+- **U6. 彩色标签只留给异常项。** 正常、健康、启用、已发布、已同步、符合条件、只读等常态状态及静态单位（如“单位：万元”“正常”“有效”“OK”）一律用纯文本展示或直接省略。彩色胶囊徽章严格留给需要关注的异常：报错、风险越界、门禁阻断、已延误/逾期或待人工介入。严禁在卡片头部堆一排彩色胶囊，或每行都重复贴绿色正常标签。受 `G4` 护栏约束。
+- **U7. 加载时别让页面乱跳。** 在异步图片、图表、结论栏或页脚加载完成前，提前锁死容器几何尺寸（`height`、`min-height` 或 `aspect-ratio`）。临时 Toast 和状态横幅必须脱离文档流悬浮（`fixed` 或 `absolute`），不能插进吸顶栏或把下方内容顶跑。悬停和选中态保持 `border-width: 1px` 恒定，选中态用 `box-shadow: 0 0 0 1px <accent>` 表达；按钮在加载文案切换时锁死宽度。所有数字列、金额、计数器和时间戳统一使用 `font-variant-numeric: tabular-nums` 并右对齐。
+- **U8. 让整行都能点击。** 当列表项、预设卡片、版本记录或下钻行只有一个主操作时，把整行做成支持键盘访问的完整热区（`<button>` 或支持 `Enter`/`Space` 聚焦触发的行、柔和的整行悬停底色、右侧配轻量的 `›` 箭头）。删掉每行末尾重复的“查看”“详情”“打开”“切换”文字链接和多余的行首单选框。受 `G3` 护栏约束。
+- **U9. 对齐真实成熟产品的布局顺序。** 纵向决策流必须贴合真实行业软件习惯：先范围与参数，再核心事实与风险证据，接着汇总金额或门禁结论，最后把主操作按钮紧贴在它所提交的汇总或结论正下方（绝不把提交按钮挂在输入项或证据上方）。KPI 指标条采用非对称主次层级（例如给北极星指标 `1.4fr 1fr 1fr 1fr`），避免毫无重点的四等分网格。类目名称较长的柱状图改成横向条形图，让坐标轴文字保持 `0deg` 水平可读。
+- **U10. 骨架屏只用统一的一套。** 每个异步区域从加载到出内容最多过渡一次。骨架屏必须与最终渲染视图保持 `1:1` 几何高度与列宽对齐（相同行高、相同列切分、相同图表容器高度），避免串联转圈动画、方块骨架变横条骨架，或在切换 Tab 时把状态重置为 `null` 导致高度瞬间塌陷。数据未返回前严禁预渲染假的业务状态标签；所有空状态必须用 `hasLoaded && !isLoading && items.length === 0` 守卫，确保请求过程中绝不会一闪而过“暂无数据”。
 
-## Enterprise and B2B high-density guardrails
+## 企业级 B2B 高密度护栏（`G1`–`G4`）
 
-Do not misapply consumer minimalism to financial, manufacturing, or analytical workbenches:
+切忌把消费级极简主义生搬硬套到金融、制造、政企或经营分析等高密度工作台：
 
-- **G1. Keep non-obvious domain caliber and compliance boundaries (guards `U2`).** Never delete non-intuitive business formulas, accounting scope rules, FX/weighting calibers (`USD 7.20 locked FX`, `0.1x-1.5x product weights`, `40/60 split`, non-consolidated isolation), or simulation disclaimers (`Simulated preview only, no production writes`). Delete only UI operation botsplaining.
-- **G2. Keep real North Star KPIs and analytical filters (guards `U5`).** On operational dashboards and tables over 10 rows, retain one real, data-backed North Star KPI strip and required dimension filters. Cut only duplicate filler card rows, promotional hero banners, hardcoded fake progress bars, and nested box-in-box wrappers.
-- **G3. Protect text drag-selection and multi-action rows (guards `U8`).** Never wrap pure data verification tables (where users drag-select IDs, account numbers, or amounts to copy) or rows with `>= 2` distinct peer actions in a single `<button>` that eats text selection. When a data row also supports click-to-drill, guard `onClick` with `if (window.getSelection()?.toString()) return;`.
-- **G4. Keep structural schema and real risk-gate badges (guards `U1`, `U6`).** Retain primary-key (`PK`), data-masking (`MASK` / `REDACT`), rule-id (`<code>`), and genuine risk-breach or permission-block (`BLOCKED`, warning, error) indicators in red or amber. Strip colored pills only from routine/normal states and static unit labels.
+- **G1. 保留非直观业务口径与合规边界（护住 `U2`）。** 严禁删除非直观业务公式、财务核算范围、汇率/权重口径（如锁定汇率、产品权重、分账比例、非并表隔离说明）或模拟免责提示（如“仅模拟预览，不写入生产库”）。只删除教用户怎么点界面的操作废话。
+- **G2. 保留真实北极星 KPI 与分析筛选器（护住 `U5`）。** 在运营看板和超过 10 行的台账表格上，保留 1 条真实数据驱动的核心 KPI 条和必要的维度筛选器。只砍掉重复凑数的卡片行、营销宣传横幅、硬编码假进度条和多层嵌套边框。
+- **G3. 保护文本划选复制与多操作行（护住 `U8`）。** 在纯数据核对表（用户需要划选复制单号、账号、金额）或包含 `>= 2` 个并列操作按钮的行中，严禁用单个 `<button>` 包裹整行导致无法划选文字。如果数据行同时支持点击下钻，必须在 `onClick` 开头加上 `if (window.getSelection()?.toString()) return;` 保护。
+- **G4. 保留结构主键与真实风险门禁标识（护住 `U1`、`U6`）。** 保留主键（`PK`）、脱敏标记（`MASK` / `REDACT`）、规则编号（`<code>`）以及真实的风险越界或权限阻断（`BLOCKED`、告警、错误）红/琥珀色标识。只剥离常规正常状态和静态单位的彩色胶囊。
 
-## Execution workflow
+## 执行工作流
 
-### Building or refactoring UI
+### 新建或重构 UI
 
-1. Shape the layout and state machine with `U1`..`U10` and `G1`..`G4` from the first draft: model async regions as `{ status: 'loading' | 'ready' | 'error', hasLoaded, data }` (`U10`), keep modal depth `<= 1` (`U3`), and place primary CTAs below evidence and totals (`U9`).
-2. Run a second-pass subtraction (`U5`): flatten nested card borders to `1px` hairlines, strip normal-state pills (`U6`), remove decorative emojis (`U4`), and delete every helper line that explains an obvious click (`U2`).
-3. Verify zero unstyled native `<button>` or `<input>` elements, valid foreground/background token contrast in both light and dark modes (never bind `--accent-fg: #fff` onto a translucent tint background), `tabular-nums` on every number (`U7`), and clean static checks from [`./references/audit-checklist.md`](./references/audit-checklist.md) on touched files.
+1. 从初稿就按 `U1`–`U10` 和 `G1`–`G4` 搭好布局和状态机：异步区域建模为 `{ status: 'loading' | 'ready' | 'error', hasLoaded, data }`（`U10`），弹窗深度 `<= 1`（`U3`），主操作按钮紧贴结论与汇总下方（`U9`）。
+2. 执行二次减法审查（`U5`）：把嵌套卡片边框拍平为 `1px` 细线，清掉正常态胶囊（`U6`），清掉装饰 Emoji（`U4`），删掉所有解释显而易见点击操作的辅助文字（`U2`）。
+3. 校验无裸露未样式化的原生 `<button>` / `<input>`，校验明暗主题下前景色与背景色对比度合规（严禁把实心深色按钮用的 `--accent-fg: #fff` 直接套在浅色半透明底色上），确保所有数字应用 `tabular-nums`（`U7`），并对改动文件执行 [`./references/audit-checklist.md`](./references/audit-checklist.md) 中的静态检查。
 
-### Auditing existing UI
+### 审计存量 UI
 
-1. Read [`./references/audit-checklist.md`](./references/audit-checklist.md) in full.
-2. Inventory every UI surface in scope (`.jsx`, `.tsx`, `.vue`, `.svelte`, `.html`, `.css`, and server/script HTML generators) and run the ripgrep static scan suite from `references/audit-checklist.md`.
-3. Filter every candidate finding through `G1`..`G4` so legitimate B2B domain density and risk signals stay intact.
-4. Report findings grouped by severity with exact file and line citations:
-   - `P0`: Unreadable contrast, nested-modal `Esc` traps, unstyled native controls, fabricated progress/numbers, flash of false empty/status state, or `>200px` async layout jumps.
-   - `P1`: Clear `U1`..`U10` AI slop patterns degrading hierarchy, scan speed, or interaction flow.
-   - `P2`: Local polish (minor border jitter, rotated chart labels, residual redundant metadata).
-   - Format each item as `[P0|P1|P2] [U#] path/to/file:line - symptom -> concrete fix`.
+1. 完整阅读 [`./references/audit-checklist.md`](./references/audit-checklist.md)。
+2. 盘点范围内的所有前端文件（`.jsx`、`.tsx`、`.vue`、`.svelte`、`.html`、`.css` 及服务端 HTML 生成脚本），运行 `references/audit-checklist.md` 中的 `ripgrep` 静态扫描命令。
+3. 将每条候选命中逐一通过 `G1`–`G4` 护栏过滤，避免误伤合理的 B2B 高密度业务信息与风险告警。
+4. 按严重级别分组输出问题清单，并精确标注文件路径与行号：
+   - `P0`：文字不可读对比度 bug、嵌套弹窗 `Esc` 键冲突、未样式化原生控件、伪造进度条/数据、加载时闪烁假空状态或假业务标签，或 `>200px` 的异步布局大跳动。
+   - `P1`：明显违反 `U1`–`U10`、影响视觉层级、扫读速度或交互流顺畅度的 AI 味模式。
+   - `P2`：局部打磨项（轻微边框宽度抖动、倾斜图表坐标轴文字、残留多余元数据）。
+   - 每条统一格式：`[P0|P1|P2] [U#] path/to/file:line - 问题现象 -> 具体改法`。

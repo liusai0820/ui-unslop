@@ -1,96 +1,96 @@
-# UI Unslop Reference Benchmark & Static Audit Checklist
+# UI 去 AI 味对照基准与静态审计清单
 
-Source benchmark: Gokhan Kurt (`@gkurttech`, Staff Frontend Engineer), *How to unslop your UI, part 1: 10 things that make an interface look AI-generated, and how to fix each one* (`https://x.com/gkurttech/status/2136014514784989589` and author follow-up `status/2136103509494059203`, 63s `1080x1920` Before/After video with `00:57-01:02` summary index).
+核心规则来源：Gokhan Kurt（`@gkurttech`，Staff Frontend Engineer）分享的 *How to unslop your UI, part 1: 10 things that make an interface look AI-generated, and how to fix each one*（`https://x.com/gkurttech/status/2136014514784989589` 及后续补充 `status/2136103509494059203`）。
 
-> Author context: *"I built and reviewed a lot of UIs with AI, and these problems are everywhere. Maybe it doesn't happen in small apps. But they start to appear as the UI gets more complex."*
+> 原作者背景：“我用 AI 写过也评审过大量界面，这些问题几乎到处都是。小应用可能还不明显，但只要界面稍微复杂一点，它们就会集中冒出来。”
 
 ---
 
-## 1. Frame-by-frame benchmark (`U1`..`U10`)
+## 1. 逐条对照基准（`U1`–`U10`）
 
-| ID | Original rule & timestamp | Video Before -> After scene | Typical AI slop tell in production UIs | Engineering fix & UX principle |
+| 编号 | 规则与原视频时段 | 修改前 -> 修改后典型场景 | 实际项目里常见的 AI 味表现 | 工程改法与交互原则 |
 | :--- | :--- | :--- | :--- | :--- |
-| **U1** | **No colored left borders**<br>(`00:02-00:06`) | `Today's orders`: 5 order cards each wear a saturated blue, orange, green, purple, or red vertical left bar -> All left bars removed; clean uniform card surface and two-line typographic hierarchy. | Adding `border-left: 3px/4px solid <color>` or `border-top: 3px solid <color>` rainbow stripes on routine cards, KPI tiles, callouts, or graph nodes, producing lopsided rounded corners. | **Color is the highest-weight alert channel.** Use `1px` neutral borders or subtle surface contrast for containers. Allow accent bars only on active nav indicators or a single critical blocking alert. |
-| **U2** | **Delete extra text**<br>(`00:07-00:11`) | `Export transactions` modal packs 5 gray descriptions under Title, Account, Dates, Format, and Button ("Select an account...", "Clicking export starts...") -> All 5 gray explanations deleted (100% removal); only Title + Labels + Inputs + Button remain. | Mechanical `12px-13px` gray `subtitle` or `helperText` under every panel header, modal title, form field, or chart repeating what the control label already says (botsplaining). | **If deleting the line leaves the action obvious, delete it.** Keep only irreversible consequences and non-intuitive domain calibers (`G1`). |
-| **U3** | **Never nest modals**<br>(`00:12-00:17`) | Calendar scheduling stacks 4 modals (`New event` -> `Add guests` -> `Create group` -> `Discard this group?`) -> Flattened to 1 `New event` modal with inline token chips and an anchored combobox popover. | Spawning a higher `z-index` `createPortal` modal or dark backdrop drawer from inside an already open modal/fullscreen view, causing double-dimmed backdrops, broken focus traps, and `Escape` closing both layers. | **Global modal backdrop depth must stay `<= 1`.** Use inline popovers, in-frame sub-views with a `<- Back` header, or split panes. Stop `Escape` propagation at the top layer. |
-| **U4** | **Write plain copy**<br>(`00:18-00:22`) | Cloud drive uses `"Your files, finally free"`, CTA `"Let's go!"`, and cards `"Room to breathe" / "Sleep well tonight" / "Goodbye, clutter!"` -> Rewritten to `"Files"`, `"Upload files"`, `"Storage"`, `"Backups"`, `"Shared folders"`, `"Deleted files"`. | Marketing slogans, vague verbs ("Empower", "Explore", "Let's go!"), exclamation marks, leaked internal architecture terms (`Pre-LLM`, `Governance-as-Code`, `UI Skill`), and decorative emojis (`✨`, `🎯`, `📊`, `🚀`). | **Scannability demands literal domain nouns and exact verbs.** Zero slogans, zero exclamation marks, zero decorative emojis. Use `1px-1.5px` monochrome stroke SVGs. |
-| **U5** | **Critique it, then delete more**<br>(`00:23-00:28`) | A 4-item `Bookings` list is buried under `"Welcome back, Sam..."`, 3 filler KPI cards, 4 filter pills, and a 3rd metadata line per row -> Two subtraction passes cut the banner, KPIs, filters, and 3rd row line, leaving only the clean list. | Dumping dark hero banners, duplicate 4-up stat grids, fake progress bars without real target denominators, per-cell micro progress bars, and 3-to-4-layer box-in-box borders onto every screen. | **Cut 30% of secondary chrome on a second pass.** Flatten nested card borders into `1px` dividers and delete every unbacked progress bar (`G2`). |
-| **U6** | **Badges are for exceptions**<br>(`00:29-00:33`) | `Shipments` table puts green `[Delivered]`, blue `[On time]`, and red `[Delayed]` pills on all 6 rows -> All normal pills removed; only the single red `[Delayed]` badge remains in the entire table. | Pill inflation: wrapping normal states (`Active`, `Valid`, `Published`, `Synced`, `OK`, `Eligible`) and static units (`Unit: $M`) in colored rounded pills, drowning real warnings. | **Pre-attentive pop-out requires a quiet neutral ground.** Normal states render as plain text (or nothing); colored pills belong exclusively to exceptions and risk blocks (`G4`). |
-| **U7** | **No layout shift**<br>(`00:34-00:39`) | Hotel card renders title and `Book room` button first, then async hero image loads and shoves the button down -> Fixed aspect-ratio placeholder locks height up front; `0px` button shift on image load. | Async charts, toolbars, or in-flow toasts shoving live content down; `1px -> 1.5px/2px` border-width changes on selection; button width jumps on loading text; numbers shifting column widths without `tabular-nums`. | **Spatial stability prevents misclicks and builds trust.** Lock async heights, float toasts out of flow (`fixed`), use `box-shadow: 0 0 0 1px` for selection, and enforce `tabular-nums` + right-align on numbers. |
-| **U8** | **Make the full row clickable**<br>(`00:40-00:44`) | `Patients` list rows are inert with 5 repeated underlined `View` links on the right -> All `View` links deleted, replaced by subtle `›` chevrons and full-row clickable hit targets with soft hover fill. | List cards, directory rows, or version items where only a tiny trailing `[View]` / `[Switch]` / `[Open]` button is clickable, creating repetitive verb columns and tiny hit areas. | **Fitts's Law.** Expand single-intent rows into full-row keyboard-accessible hit targets with hover highlight and trailing `›`, cutting the repeated button column (`G3`). |
-| **U9** | **Study real apps**<br>(`00:45-00:50`) | Checkout puts `Total $64.00` at the top above shipping/payment inputs -> After checking 3 real apps, `Total $64.00` moves below the form, directly above the bottom `Place order` CTA. | Placing primary submit/preview buttons above parameter sliders, risk evidence, or totals; uniform 4-up KPI grids with no focal metric; tilted X-axis bar labels (`rotate: 15deg-45deg`). | **Jakob's Law.** Follow natural decision flow: `Inputs/Scope -> Core Evidence -> Summary/Verdict -> Adjacent Primary CTA`. Use asymmetric North Star KPI hierarchy and horizontal bars for long labels. |
-| **U10** | **Use one skeleton**<br>(`00:51-00:56`) | `Messages` goes through 4 jarring stages: `2x2 block skeleton -> flash of "No messages yet" -> 8 horizontal bar skeleton -> avatar + two-line list` -> Replaced by 1 single `1:1` avatar + two-line skeleton straight into real items. | Chaining outer spinners with inner mismatched skeletons; flashing false `"No data"` before initial fetch finishes; pre-rendering fake status badges; calling `setData(null)` on tab switch and collapsing height. | **At most 1 loading transition per async region.** Match skeleton geometry `1:1` to final layout, and guard empty states with `hasLoaded && !isLoading && data.length === 0`. |
+| **U1** | **去掉彩色左边框**<br>（`00:02-00:06`） | `今日订单`：5 张订单卡左侧各带一条蓝/橙/绿/紫/红竖条 -> 全部去掉彩色竖条，改用统一干净的卡片底面与两行文字层级。 | 给常规卡片、KPI 块、提示框或节点加 `border-left: 3px/4px solid` 彩虹色条，圆角显得歪斜割裂。 | **颜色是最高权重的告警通道。** 容器用 `1px` 中性线或柔和底色区分；强调边条只留给当前激活导航或唯一严重阻断告警。 |
+| **U2** | **删掉多余解释文字**<br>（`00:07-00:11`） | `导出交易` 弹窗在标题、账号、日期、格式、按钮下塞了 5 行灰色说明 -> 全部删除，只留标题 + 标签 + 输入控件 + 按钮。 | 机械地在每个面板标题、表单项、图表下加 `12px-13px` 灰色 `subtitle` / `helperText`，复述标签本身已经说清的话。 | **删掉后用户照样会用，就删掉。** 只保留不可逆操作警告与非直观业务口径（`G1`）。 |
+| **U3** | **永远别做弹窗套弹窗**<br>（`00:12-00:17`） | 日历建会连套 4 层弹窗（新建日程 -> 添加成员 -> 创建分组 -> 放弃分组确认）-> 拍平为 1 个弹窗，内置标签芯片与行内联想下拉。 | 在已打开弹窗或全屏层里再 `createPortal` 叠一层带暗遮罩的弹窗/抽屉，导致双重变暗、焦点错乱、按 `Esc` 一次关两层。 | **全局遮罩深度保持 `<= 1`。** 子流程改用行内弹出框、带返回按钮的页内视图或分栏；`Esc` 监听阻断冒泡。 |
+| **U4** | **说人话，别写鸡汤文案**<br>（`00:18-00:22`） | 网盘写着“让你的文件重获自由”、按钮写“出发吧！” -> 改成“文件”“上传文件”“存储空间”“备份”“共享文件夹”“回收站”。 | 营销口号、虚浮动词（赋能/探索/即刻开启！）、满屏感叹号、泄露内部工程术语（`Pre-LLM`、`UI Skill`）和装饰 Emoji（`✨🎯📊🚀`）。 | **高效扫读需要字面业务名词与精准动词。** 零口号、零感叹号、零装饰 Emoji；图标用 `1px-1.5px` 单色线条 SVG。 |
+| **U5** | **审完一遍再狠砍一半**<br>（`00:23-00:28`） | 只有 4 条记录的列表上方堆着欢迎横幅、3 张凑数 KPI 卡、4 个筛选胶囊和第 3 行冗余字段 -> 两轮减法后只留干净列表。 | 每个页面都硬塞深色欢迎横幅、重复汇总卡片、没有真实分母的假进度条、单元格微型进度条和 3–4 层套娃边框。 | **第二轮至少砍掉 30% 次要外壳。** 嵌套边框拍平为 `1px` 分隔线，删除所有无真实目标分母的进度条（`G2`）。 |
+| **U6** | **彩色标签只留给异常项**<br>（`00:29-00:33`） | `物流列表` 6 行全贴满绿色“已送达”、蓝色“准时”、红色“已延误”胶囊 -> 去掉全部正常胶囊，全表只留唯一红色“已延误”。 | 胶囊泛滥：把“正常”“有效”“已发布”“已同步”“OK”以及“单位：万元”全包成彩色圆角胶囊，淹没真正告警。 | **视觉突显需要安静的中性底色。** 常态用纯文本或省略，彩色胶囊专供异常与风险阻断（`G4`）。 |
+| **U7** | **加载时别让页面乱跳**<br>（`00:34-00:39`） | 酒店卡片先出标题和预订按钮，图片加载完后把按钮瞬间顶下去 -> 提前用固定宽高比占位，图片就绪时按钮位移 `0px`。 | 异步图表或文档流内 Toast 把下方内容顶跑；选中态边框从 `1px` 变 `2px` 引起抖动；按钮加载文案变长撑宽；数字不对齐跳动。 | **空间稳定能防误点并建立信任。** 提前锁高、Toast 脱离文档流、选中用 `box-shadow: 0 0 0 1px`、数字加 `tabular-nums` 并右对齐。 |
+| **U8** | **让整行都能点击**<br>（`00:40-00:44`） | 列表整行不能点，只在最右边放一排小小的下划线“查看”链接 -> 删掉所有“查看”，整行做可点击热区加悬停底色和轻量 `›`。 | 列表项、目录行或版本项只能瞄准末尾小按钮点击，视觉重复又难按。 | **菲茨定律。** 单一意图行扩展为整行键盘可达热区加 `›`，去掉重复操作列（`G3`）。 |
+| **U9** | **对齐真实成熟产品顺序**<br>（`00:45-00:50`） | 结算页把“总计 $64.00”挂在收货/支付表单最顶上 -> 参照成熟应用移到表单下方、紧贴“提交订单”按钮正上方。 | 主按钮放在参数滑块、风险证据或汇总金额上方；无重点的四等分 KPI 网格；倾斜 15–45 度的柱状图 X 轴标签。 | **雅各布定律。** 遵循自然决策流：`范围/参数 -> 核心事实 -> 汇总/结论 -> 紧贴其下的主按钮`；长标签柱状图改横向。 |
+| **U10** | **骨架屏只用统一的一套**<br>（`00:51-00:56`） | 消息列表经历 4 次突兀切换：2x2 方块骨架 -> 闪现“暂无消息” -> 8 条横杠骨架 -> 真实列表 -> 改为 1 套 1:1 头像+双行骨架直出内容。 | 外层转圈叠内层不匹配骨架；请求未完先闪“暂无数据”；预渲染假状态标签；切 Tab 时 `setData(null)` 导致面板瞬间塌陷。 | **每个异步区最多过渡 1 次。** 骨架屏 1:1 对齐真实布局，空状态用 `hasLoaded && !isLoading && data.length === 0` 守卫。 |
 
 ---
 
-## 2. Static ripgrep (`rg`) audit suite
+## 2. 静态 `ripgrep`（`rg`）扫描套件
 
-Run these scans against the target project's frontend directories (adjust paths or globs such as `-g '*.{jsx,tsx,vue,svelte,html,css,mjs,js,py}'` to match the repo). Treat matches as candidates and verify each in context against `G1`..`G4`.
+针对目标项目的前端目录执行以下命令（可按项目技术栈补充 `-g '*.{jsx,tsx,vue,svelte,html,css,mjs,js,py}'`）。所有命中均视为候选线索，需结合上下文与 `G1`–`G4` 护栏复核。
 
-### U1. Colored left/top decorative borders
+### U1. 彩色左/顶装饰边框
 
 ```bash
 rg -n 'border-(left|top)\s*:\s*[2-9](\.[0-9]+)?px|border(Left|Top)\s*:\s*['\''"`][2-9](\.[0-9]+)?px|\bborder-[lt]-[2348]\b'
 ```
 
-Check for:
-- Rounded cards (`border-radius`) combined with `3px` or `4px` colored left/top borders.
-- Vertical `3px-4px` decorative color pills placed before every card header.
-- Rainbow arrays cycling colors across sibling cards or KPI tiles (`colors[i % colors.length]`).
+核查重点：
+- 圆角卡片同时叠加 `3px` 或 `4px` 彩色左/顶边框。
+- 每个卡片标题前重复放置 `3px-4px` 竖向装饰色条。
+- 在同级卡片或 KPI 瓷砖上用配色数组轮换颜色（`colors[i % colors.length]`）。
 
-### U2. Botsplaining and UI-instruction copy
+### U2. 多余的操作说明与废话文案
 
 ```bash
 rg -n -i '(click (any|on|here|the button)|hover (to|over|for)|select (a|an|the) .* to |点击(任意|上方|下方|此处|按钮)|悬停(可|查看)|选择要.*的|拨动即刻)'
 ```
 
-Check for:
-- Modal subtitles and form `helperText` that merely rephrase the title or field label.
-- Chart or table subtitles teaching basic pointer mechanics ("Click any row to drill down", "Hover to inspect tooltip").
-- Remember `G1`: keep domain formulas, accounting calibers, and simulation compliance notices.
+核查重点：
+- 仅复述标题或字段名的弹窗副标题和表单 `helperText`。
+- 教用户基础鼠标操作的表格/图表副标题（如“点击任意行下钻”“悬停查看提示”）。
+- 遵循 `G1`：保留业务计算公式、财务口径和模拟预览免责声明。
 
-### U3. Nested modals, stacked backdrops, and `Escape` collisions
+### U3. 嵌套弹窗、多层遮罩与 `Escape` 冲突
 
 ```bash
 rg -n 'createPortal|aria-modal|role=["'\'']dialog["'\'']|z-index\s*:\s*[0-9]{4,}|zIndex\s*:\s*[0-9]{4,}|backdrop|Escape'
 ```
 
-Check for:
-- Component A rendering inside a modal/fullscreen portal and mounting Component B with its own modal backdrop.
-- Multiple active `document.addEventListener('keydown', ...)` handlers listening for `'Escape'` without topmost-stack coordination or `stopImmediatePropagation()`, causing `Esc` in a sub-panel to destroy the parent dialog.
-- Iframe drawers adding a second `.backdrop` inside an already modal fullscreen container.
+核查重点：
+- 组件 A 已处于弹窗/全屏浮层内，又渲染了带独立遮罩的组件 B。
+- 多个 `document.addEventListener('keydown', ...)` 同时监听 `'Escape'` 且未做顶层栈协调或 `stopImmediatePropagation()`，导致子面板按 `Esc` 把父弹窗一起关闭。
+- 全屏浮层里的 iframe 抽屉叠加了第二层 `.backdrop`。
 
-### U4. Decorative emojis, hype punctuation, and leaked jargon
+### U4. 装饰 Emoji、营销感叹号与内部工程黑话
 
 ```bash
 rg -n '[\x{2728}\x{2726}\x{1F3AF}\x{1F680}\x{1F4CA}\x{1F4C4}\x{2699}\x{1F916}\x{1F50D}\x{2697}\x{1F4A1}\x{1F525}\x{1F389}]'
 rg -n '(Let'\''s go!|finally free|Governance-as-Code|Self-Evolving|Pre-LLM|UI Skill|全景赋能|自进化靶点)'
 ```
 
-Check for:
-- Decorative emojis in headers, buttons, badges, tabs, or toast titles.
-- Marketing taglines banners injected inside operational workspaces.
-- Internal prompt/pipeline identifiers (`Pre-LLM`, `UI Skill`, raw rule macro codes) shown directly to business users.
+核查重点：
+- 标题、按钮、标签、Tab 或 Toast 中混入的装饰 Emoji。
+- 塞在业务工作台里的营销口号横幅。
+- 直接暴露给业务用户的内部架构/提示词术语。
 
-### U5. Fake progress bars, hero banners, box-in-box nesting, and unstyled native controls
+### U5. 假进度条、宣传横幅、多层套娃与未样式化原生控件
 
 ```bash
-# Hardcoded fake progress percentages or micro-bars
+# 硬编码的假进度百分比或微型进度条
 rg -n '\b(progress|pct|percent)\b\s*:\s*[0-9]{2}\b'
 
-# Dark/gradient hero guide banners inside operational views
+# 业务工作台里的深色/渐变宣传横幅
 rg -n 'linear-gradient\('
 
-# Unstyled native <button> or <input> leaks (missing className and style on single-line tags)
+# 漏写样式的原生 <button> 或 <input>
 rg -n '<(button|input)(\s+(type|onClick|disabled|value|checked|placeholder)=[^>]*)?>'
 ```
 
-Check for:
-- Progress bars rendered on metrics with no real target/budget denominator.
-- `3` to `4` nested bordered boxes (`card -> inner panel -> group box -> item card`); flatten to `1px` hairline dividers.
-- Duplicate summary KPI rows stacked back-to-back on the same screen.
+核查重点：
+- 没有真实目标值/预算分母的装饰性进度条。
+- 3–4 层带边框的嵌套容器（外卡 -> 内面板 -> 分组框 -> 条目卡），应拍平为 `1px` 细分隔线。
+- 同一屏里上下重复堆叠两组汇总 KPI 卡。
 
-### U6 & P0 Contrast. Normal-state pill badges and token contrast traps
+### U6 与 P0 对比度：常态彩色胶囊与 Token 对比度陷阱
 
 ```bash
 rg -n '(border-radius\s*:\s*999|borderRadius\s*:\s*999|\brounded-full\b)'
@@ -98,75 +98,75 @@ rg -n '(现行有效|已发布|正常|合格|可直答|准确|Delivered|On time|
 rg -n -- '--[a-z0-9-]+-fg\b'
 ```
 
-Check for:
-- Green, blue, or gray pill backgrounds on routine states (`Active`, `Valid`, `Synced`, `OK`) or static units (`Unit: $M`).
-- Contrast bugs where a white foreground token (e.g. `--accent-fg: #ffffff` meant for solid dark buttons) is applied over a `0.08` translucent tint background in light mode.
-- Remember `G4`: keep `PK`, `MASK`/`REDACT`, and genuine `BLOCKED` / risk-breach badges.
+核查重点：
+- 常态状态（正常、有效、已同步、Active）或静态单位（单位：万元）套着绿/蓝/灰圆角胶囊。
+- 对比度 bug：把原本给深色实心按钮用的白色文字变量（如 `--accent-fg: #ffffff`）直接用在了浅色模式的半透明浅底色上。
+- 遵循 `G4`：保留 `PK`、`MASK`/`REDACT` 及真实风险阻断告警。
 
-### U7. Border-width selection jitter, missing `tabular-nums`, and in-flow banners
+### U7. 选中态边框抖动、缺失 `tabular-nums` 与文档流内横幅
 
 ```bash
-# 1px -> 1.5px / 2px selection jitter
+# 1px -> 1.5px / 2px 选中态边框宽度跳动
 rg -n '1\.5px solid|\?\s*['\''"`]2px solid'
 
-# Numeric formatting coverage
+# 数字等宽对齐覆盖情况
 rg -n 'tabular-nums'
 rg -n '<table\b|\.toLocaleString\(|toFixed\('
 ```
 
-Check for:
-- Ternary border widths (`selected ? '1.5px solid ...' : '1px solid ...'`); replace with constant `1px solid` plus `boxShadow: selected ? '0 0 0 1px <accent>' : 'none'`.
-- Tables, KPI counters, amounts, durations, or percentages missing `font-variant-numeric: tabular-nums` and right alignment.
-- Async charts returning `null` (`0px`) initially and expanding to `300px-600px` after fetch without a reserved frame, or toasts rendering inside sticky headers instead of `position: fixed`.
+核查重点：
+- 选中态三元切换边框宽度（`selected ? '1.5px solid ...' : '1px solid ...'`），改为恒定 `1px solid` 加 `boxShadow: selected ? '0 0 0 1px <accent>' : 'none'`。
+- 表格、KPI 数值、金额、耗时、百分比漏加 `font-variant-numeric: tabular-nums` 和右对齐。
+- 异步图表初始返回 `null`（高度 `0px`），请求回来突增到 `300px-600px` 未预留高度；或 Toast 嵌在吸顶栏文档流里把页面顶跳。
 
-### U8. Repeated per-row action links vs full-row hit targets
+### U8. 重复行尾“查看”链接 vs 整行点击热区
 
 ```bash
 rg -n '>(View|Details|Open|Switch|查看|详情|切换|原文(快照)?)\s*(→|›|->)?<'
 rg -n 'getSelection'
 ```
 
-Check for:
-- Lists or cards with a column of repeated `[View]`, `[Details]`, `[Switch]`, or `[Source]` mini-buttons instead of a full-row accessible target with trailing `›`.
-- Interactive `<div onClick=...>` rows missing `role="button"`, `tabIndex={0}`, and `onKeyDown` (`Enter`/`Space`), or pure data tables missing the `window.getSelection()?.toString()` guard (`G3`).
+核查重点：
+- 列表或卡片右侧重复一列 `[查看]` `[详情]` `[切换]` 小按钮，而非整行可点击加 `›`。
+- 可点击的 `<div onClick=...>` 行缺少 `role="button"`、`tabIndex={0}`、`onKeyDown`（`Enter`/`Space`），或纯数据表缺少 `window.getSelection()?.toString()` 防误触保护（`G3`）。
 
-### U9. Inverted CTA order, uniform 4-up grids, and tilted chart labels
+### U9. 倒置按钮顺序、均分四列 KPI 与倾斜坐标轴
 
 ```bash
-# Tilted axis labels in ECharts / Chart.js / Recharts / SVG
+# ECharts / Chart.js / Recharts / SVG 里的倾斜坐标轴标签
 rg -n 'rotate\s*:\s*-?[1-9][0-9]*'
 
-# Uniform 4-column KPI grids
+# 毫无重点的均分四列 KPI 网格
 rg -n 'repeat\(4,\s*minmax\(0,\s*1fr\)\)|grid-cols-4'
 ```
 
-Check for:
-- Primary action/preview buttons placed above parameter sliders, risk findings, or summary totals instead of directly below the conclusion.
-- Tilted categorical X-axis labels (`rotate: 15` to `45`); switch long category charts to horizontal bar charts (`rotate: 0`).
-- Dark-mode tooltip regressions (hardcoded white tooltip backgrounds inside dark-themed charts).
+核查重点：
+- 主操作/预览按钮放在参数控件、风险证据或汇总金额上方，而不是紧贴结论下方。
+- 柱状图 X 轴标签倾斜 `15deg`–`45deg`；长类目应改为横向条形图（`rotate: 0`）。
+- 暗色模式下的图表 Tooltip 退化为硬编码白底。
 
-### U10. Flash of false empty state, fake initial badges, and multi-stage skeletons
+### U10. 闪烁假空状态、假初始标签与多段骨架屏
 
 ```bash
 rg -n '(No .* yet|No data|暂无.*(数据|记录|调用))'
 rg -n 'set[A-Z][a-zA-Z0-9]*\(null\)'
 ```
 
-Check for:
-- Empty-state branches conditioned only on `items.length === 0` (or `!items.length`) without checking `hasLoaded && !isLoading`, causing a guaranteed flash of `"No data"` on mount.
-- Tab/table switch handlers calling `setPreview(null)` or `setData(null)` and collapsing a `400px` panel down to a single line of text before the next response arrives.
-- Initial HTML/JSX pre-rendering a green `"Pending"` or `"Healthy"` badge before `loadState()` resolves.
-- Multi-stage loading transitions (e.g. dashed card -> `180px` gray blocks -> `310px` chart) instead of one `1:1` height-matched skeleton.
+核查重点：
+- 空状态仅判断 `items.length === 0` 而未判断 `hasLoaded && !isLoading`，导致首屏必闪“暂无数据”。
+- 切换 Tab 或表格时调用 `setPreview(null)` / `setData(null)`，把 `400px` 面板瞬间压扁成一行字。
+- 初始 HTML/JSX 在接口返回前预渲染绿色“正常/待处理”标签。
+- 多段式加载跳变，而非 1 套 1:1 高度匹配的骨架屏。
 
 ---
 
-## 3. Enterprise guardrail check (`G1`..`G4`)
+## 3. 企业级 B2B 护栏复核表（`G1`–`G4`）
 
-Before filing or applying any deletion, run every candidate through these four checks:
+在删除任何元素或提出审计建议前，先过一遍这 4 条护栏：
 
-| Guardrail | Protects against | Must KEEP | Must DELETE / FIX |
+| 护栏 | 防止误伤 | 必须保留 | 必须删除 / 修复 |
 | :--- | :--- | :--- | :--- |
-| **G1** | Over-zealous `U2` text deletion | Non-obvious accounting/FX/weighting formulas, scope isolation rules, irreversible action warnings, `"Simulated preview only"` notices | Sentences explaining how to click, hover, toggle, or read an obvious UI label |
-| **G2** | Over-zealous `U5` chrome deletion | Single real computed North Star KPI ribbon and needed dimension filters on dashboards / `>10`-row ledgers | Second duplicate stat grids, dark promotional hero banners, hardcoded fake progress bars, 3-to-4-layer box-in-box borders |
-| **G3** | Over-zealous `U8` row button wrapping | Pointer text drag-selection (`ECIF`, order IDs, amounts) in data verification tables, and rows with `>= 2` distinct peer buttons | Inert single-intent navigation/preset/version rows with repeated trailing `[View]` / `[Switch]` mini-buttons |
-| **G4** | Over-zealous `U1`/`U6` de-badging | `PK`, `MASK`/`REDACT`, `<code>` rule IDs, and real `BLOCKED` / risk-breach red or amber alerts | Green/blue/gray pills on normal states (`Active`, `Valid`, `OK`, `Synced`) and static unit pills (`Unit: $M`) |
+| **G1** | `U2` 删文过度 | 非直观业务/财务/汇率/权重公式、范围隔离口径、不可逆警告、“仅模拟预览”提示 | 教用户怎么点击、悬停、切换或复述显而易见标签的操作废话 |
+| **G2** | `U5` 删壳过度 | 运营看板及超过 10 行台账上的 1 条真实核心 KPI 条与必要筛选器 | 第二组重复汇总卡、深色宣传横幅、硬编码假进度条、3–4 层套娃边框 |
+| **G3** | `U8` 整行包裹过度 | 数据核对表里的鼠标划选复制（单号、账号、金额）及 `>= 2` 个并列操作按钮的行 | 单一意图却不能整行点击、只在行尾堆 `[查看]` / `[切换]` 小按钮的列表行 |
+| **G4** | `U1`/`U6` 去标签过度 | `PK` 主键、`MASK`/`REDACT` 脱敏标记、`<code>` 规则编号、真实风险阻断红/琥珀色告警 | 常规常态（正常/有效/已同步/OK）及静态单位（单位：万元）的彩色胶囊 |
